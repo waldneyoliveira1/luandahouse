@@ -1,0 +1,122 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import CoverUpload from '../../../components/CoverUpload.astro';
+import { getNeighborhoodById } from '../../../lib/queries';
+
+const { id } = Astro.params;
+const neighborhood = getNeighborhoodById(Number(id));
+
+if (!neighborhood) return Astro.redirect('/admin/bairros');
+
+const msg = Astro.url.searchParams.get('msg');
+const err = Astro.url.searchParams.get('error');
+
+const LUANDA_DATA: Record<string, { comunas: string[], distritos: string[] }> = {
+  'Belas':         { comunas: ['Benfica', 'Cabolombo', 'Barra do Cuanza', 'Ramiros'],   distritos: ['Quenguela', 'Morro dos Veados', 'Ramiros', 'Vila Verde', 'Cabolombo', 'Kilamba'] },
+  'Cacuaco':       { comunas: ['Cacuaco', 'Kikolo'],                                     distritos: ['Kikolo', 'Cacuaco', 'Mulenvos de Baixo', 'Sequele'] },
+  'Camama':        { comunas: ['Camama'],                                                 distritos: [] },
+  'Cazenga':       { comunas: ['Cazenga', 'Kima Kieza'],                                 distritos: ['Cazenga', 'Hoji ya Henda', '11 de Novembro', 'Kima Kieza', 'Tala Hadi', 'Kalawenda'] },
+  'Hoji ya Henda': { comunas: ['Hoji ya Henda'],                                         distritos: [] },
+  'Ingombota':     { comunas: ['Ingombota'],                                             distritos: [] },
+  'Kilamba':       { comunas: ['Kilamba', 'Vila Flôr'],                                  distritos: [] },
+  'Kilamba Kiaxi': { comunas: ['Golfe', 'Nova Vida'],                                    distritos: [] },
+  'Maianga':       { comunas: ['Maianga'],                                               distritos: [] },
+  'Mulenvos':      { comunas: ['Mulenvos'],                                              distritos: [] },
+  'Mussulo':       { comunas: ['Mussulo'],                                               distritos: [] },
+  'Rangel':        { comunas: ['Rangel'],                                                distritos: [] },
+  'Samba':         { comunas: ['Samba'],                                                 distritos: [] },
+  'Sambizanga':    { comunas: ['Sambizanga'],                                            distritos: [] },
+  'Talatona':      { comunas: ['Mussulo'],                                               distritos: ['Benfica', 'Futungo de Belas', 'Lar do Patriota', 'Talatona', 'Camama', 'Cidade Universitária'] },
+  'Viana':         { comunas: ['Calumbo', 'Viana'],                                      distritos: ['Viana', 'Estalagem', 'Kikuxi', 'Baía', 'Zango', 'Vila Flôr'] },
+};
+---
+<AdminLayout title={`Editar Município — ${neighborhood.name}`}>
+  <div class="max-w-xl">
+    <div class="flex items-center gap-3 mb-8">
+      <a href="/admin/bairros" class="text-gray-400 hover:text-gray-600 transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+      </a>
+      <h2 class="text-2xl font-bold text-gray-900">{neighborhood.name}</h2>
+    </div>
+
+    {msg === 'updated' && (
+      <div class="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-3 rounded-xl mb-6">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Município actualizado com sucesso.
+      </div>
+    )}
+    {err === 'name_exists' && (
+      <div class="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl mb-6">
+        Já existe um município com esse nome.
+      </div>
+    )}
+
+    <form method="post" action={`/api/admin/neighborhoods/${neighborhood.id}`} class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
+
+      <div>
+        <label class="text-sm font-medium text-gray-700 block mb-1.5">Nome *</label>
+        <input type="text" name="name" required value={neighborhood.name}
+          class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+      </div>
+
+      <div>
+        <label class="text-sm font-medium text-gray-700 block mb-1.5">Comuna</label>
+        <select name="zone" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          <option value="">Seleccionar...</option>
+          {Object.entries(LUANDA_DATA).map(([mun, { comunas }]) => comunas.length > 0 && (
+            <optgroup label={mun}>
+              {comunas.map(c => (
+                <option value={c} selected={neighborhood.zone === c}>{c}</option>
+              ))}
+            </optgroup>
+          ))}
+          {neighborhood.zone && !Object.values(LUANDA_DATA).flatMap(d => d.comunas).includes(neighborhood.zone) && (
+            <option value={neighborhood.zone} selected>{neighborhood.zone}</option>
+          )}
+        </select>
+
+      </div>
+
+      <div>
+        <label class="text-sm font-medium text-gray-700 block mb-1.5">Distrito</label>
+        <select name="district" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          <option value="">Seleccionar...</option>
+          {Object.entries(LUANDA_DATA).filter(([, { distritos }]) => distritos.length > 0).map(([mun, { distritos }]) => (
+            <optgroup label={mun}>
+              {distritos.map(d => (
+                <option value={d} selected={neighborhood.district === d}>{d}</option>
+              ))}
+            </optgroup>
+          ))}
+          {neighborhood.district && !Object.values(LUANDA_DATA).flatMap(d => d.distritos).includes(neighborhood.district) && (
+            <option value={neighborhood.district} selected>{neighborhood.district}</option>
+          )}
+        </select>
+      </div>
+
+      <div>
+        <label class="text-sm font-medium text-gray-700 block mb-1.5">Descrição</label>
+        <textarea name="description" rows="4"
+          class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+        >{neighborhood.description ?? ''}</textarea>
+      </div>
+
+      <div>
+        <label class="text-sm font-medium text-gray-700 block mb-1.5">Imagem de capa</label>
+        <CoverUpload name="image_url" value={neighborhood.image_url ?? ''} uid="cover-edit" />
+      </div>
+
+      <div class="flex items-center gap-3 pt-2">
+        <button type="submit" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Guardar
+        </button>
+        <a href="/admin/bairros" class="btn-outline">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</AdminLayout>

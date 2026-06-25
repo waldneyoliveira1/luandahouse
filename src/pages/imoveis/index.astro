@@ -1,0 +1,183 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import { getProperties, getNeighborhoods } from '../../lib/queries';
+
+const searchParams = Astro.url.searchParams;
+const params = {
+  type: searchParams.get('type') ?? undefined,
+  property_type: searchParams.get('property_type') ?? undefined,
+  neighborhood: searchParams.get('neighborhood') ?? undefined,
+  q: searchParams.get('q') ?? undefined,
+  bedrooms: searchParams.get('bedrooms') ? Number(searchParams.get('bedrooms')) : undefined,
+  min_price: searchParams.get('min_price') ? Number(searchParams.get('min_price')) : undefined,
+  max_price: searchParams.get('max_price') ? Number(searchParams.get('max_price')) : undefined,
+  page: searchParams.get('page') ? Number(searchParams.get('page')) : 1,
+  limit: 12,
+};
+
+const { properties, total } = getProperties(params);
+const neighborhoods = getNeighborhoods();
+const totalPages = Math.ceil(total / 12);
+
+const typeLabel = params.type === 'venda' ? 'Comprar' : params.type === 'arrendamento' ? 'Arrendar' : 'Todos';
+---
+<Layout
+  title={`Imóveis em Luanda${params.type ? ` — ${typeLabel}` : ''} | LuandaHouse`}
+  description="Pesquise imóveis para compra e arrendamento em Luanda, Angola."
+>
+  <!-- Header -->
+  <div class="bg-white border-b border-gray-100 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SearchBar compact={true} defaultType={params.type ?? 'venda'} />
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex gap-8">
+      <!-- SIDEBAR FILTERS -->
+      <aside class="hidden lg:block w-64 flex-shrink-0">
+        <div class="bg-white rounded-2xl shadow-sm p-6 sticky top-24">
+          <h3 class="font-bold text-gray-900 mb-5">Filtros</h3>
+          <form action="/imoveis" method="get" id="filters-form">
+
+            <!-- Transaction type -->
+            <div class="mb-6">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-3">Tipo</label>
+              <div class="space-y-2">
+                {[
+                  { value: '', label: 'Todos' },
+                  { value: 'venda', label: 'Comprar' },
+                  { value: 'arrendamento', label: 'Arrendar' },
+                ].map(opt => (
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="type"
+                      value={opt.value}
+                      checked={params.type === opt.value || (!params.type && opt.value === '')}
+                      class="text-primary-500 focus:ring-primary-500"
+                      onchange="this.form.submit()"
+                    />
+                    <span class="text-sm text-gray-700">{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <!-- Property type -->
+            <div class="mb-6">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-3">Tipo de Imóvel</label>
+              <div class="space-y-2">
+                {['apartamento','vivenda','moradia','escritório','terreno'].map(t => (
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="property_type"
+                      value={t}
+                      checked={params.property_type === t}
+                      class="text-primary-500 rounded focus:ring-primary-500"
+                      onchange="this.form.submit()"
+                    />
+                    <span class="text-sm text-gray-700 capitalize">{t}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <!-- Bedrooms -->
+            <div class="mb-6">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-3">Quartos</label>
+              <div class="flex flex-wrap gap-2">
+                {['', '1', '2', '3', '4'].map(b => (
+                  <label class="cursor-pointer">
+                    <input type="radio" name="bedrooms" value={b} checked={String(params.bedrooms ?? '') === b} class="sr-only peer" onchange="this.form.submit()" />
+                    <span class="block px-3 py-1.5 text-sm border-2 border-gray-200 rounded-lg peer-checked:border-primary-500 peer-checked:bg-primary-500 peer-checked:text-white transition-all cursor-pointer">
+                      {b === '' ? 'Todos' : `T${b}+`}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <!-- Neighborhood -->
+            <div class="mb-6">
+              <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-3">Bairro</label>
+              <select name="neighborhood" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" onchange="this.form.submit()">
+                <option value="">Todos os Bairros</option>
+                {neighborhoods.map(n => (
+                  <option value={n.name} selected={params.neighborhood === n.name}>{n.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <!-- Hidden fields to preserve other params -->
+            {params.q && <input type="hidden" name="q" value={params.q} />}
+          </form>
+
+          {(params.type || params.property_type || params.neighborhood || params.bedrooms) && (
+            <a href="/imoveis" class="text-sm text-primary-500 hover:text-primary-600 font-medium flex items-center gap-1 mt-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Limpar filtros
+            </a>
+          )}
+        </div>
+      </aside>
+
+      <!-- RESULTS -->
+      <div class="flex-1 min-w-0">
+        <!-- Results header -->
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-xl font-bold text-gray-900">
+              {params.neighborhood ? `Imóveis em ${params.neighborhood}` : params.type === 'venda' ? 'Imóveis à Venda' : params.type === 'arrendamento' ? 'Imóveis para Arrendamento' : 'Todos os Imóveis'}
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">{total} imóveis encontrados</p>
+          </div>
+        </div>
+
+        {properties.length === 0 ? (
+          <div class="text-center py-20">
+            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-gray-400">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Sem resultados</h3>
+            <p class="text-gray-500 text-sm mb-6">Tente ajustar os filtros para encontrar mais imóveis.</p>
+            <a href="/imoveis" class="btn-primary">Ver Todos os Imóveis</a>
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            {properties.map(p => <PropertyCard property={p} />)}
+          </div>
+        )}
+
+        <!-- Pagination -->
+        {totalPages > 1 && (
+          <div class="flex justify-center items-center gap-2 mt-12">
+            {params.page > 1 && (
+              <a href={`?page=${params.page - 1}${params.type ? `&type=${params.type}` : ''}`} class="px-4 py-2 border border-gray-200 rounded-xl text-sm hover:border-primary-500 hover:text-primary-500 transition-colors">
+                ← Anterior
+              </a>
+            )}
+            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => i + 1).map(p => (
+              <a
+                href={`?page=${p}${params.type ? `&type=${params.type}` : ''}`}
+                class={`w-10 h-10 flex items-center justify-center rounded-xl text-sm font-medium transition-colors ${p === params.page ? 'bg-primary-500 text-white' : 'border border-gray-200 hover:border-primary-500 hover:text-primary-500'}`}
+              >
+                {p}
+              </a>
+            ))}
+            {params.page < totalPages && (
+              <a href={`?page=${params.page + 1}${params.type ? `&type=${params.type}` : ''}`} class="px-4 py-2 border border-gray-200 rounded-xl text-sm hover:border-primary-500 hover:text-primary-500 transition-colors">
+                Próxima →
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</Layout>

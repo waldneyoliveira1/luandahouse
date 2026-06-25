@@ -1,0 +1,316 @@
+---
+import type { Property } from '../lib/types';
+import { getNeighborhoods, getAgents } from '../lib/queries';
+
+interface Props {
+  property?: Partial<Property>;
+  action: string;
+  method?: string;
+}
+
+const { property, action, method = 'post' } = Astro.props;
+const neighborhoods = getNeighborhoods();
+const agents = getAgents();
+const images = Array.isArray(property?.images) ? property.images.join('\n') : (property?.images as string ?? '');
+const features = Array.isArray(property?.features) ? property.features.join('\n') : (property?.features as string ?? '');
+---
+<form method={method} action={action} class="space-y-6">
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Left column -->
+    <div class="space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Informações Básicas</h3>
+
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Título *</label>
+          <input type="text" name="title" value={property?.title ?? ''} required
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Descrição</label>
+          <textarea name="description" rows="4"
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+          >{property?.description ?? ''}</textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">Negócio *</label>
+            <select name="transaction_type" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="venda" selected={property?.transaction_type === 'venda'}>Venda</option>
+              <option value="arrendamento" selected={property?.transaction_type === 'arrendamento'}>Arrendamento</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">Tipo *</label>
+            <select name="property_type" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+              {['apartamento','vivenda','moradia','escritório','terreno'].map(t => (
+                <option value={t} selected={property?.property_type === t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">Preço *</label>
+            <input type="number" name="price" value={property?.price ?? ''} required min="0" step="0.01"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">Moeda</label>
+            <select name="price_currency" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option value="USD" selected={property?.price_currency !== 'AOA'}>USD ($)</option>
+              <option value="AOA" selected={property?.price_currency === 'AOA'}>AOA (Kz)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">Estado</label>
+            <select name="status" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+              {['disponível','reservado','vendido','arrendado'].map(s => (
+                <option value={s} selected={property?.status === s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+              ))}
+            </select>
+          </div>
+          <div class="flex items-center gap-3 pt-6">
+            <input type="checkbox" id="featured" name="featured" value="1"
+              checked={property?.featured === 1}
+              class="w-4 h-4 text-primary-500 rounded focus:ring-primary-500" />
+            <label for="featured" class="text-sm font-medium text-gray-700">Imóvel em Destaque</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Localização</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Endereço</label>
+          <input type="text" name="address" value={property?.address ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Bairro</label>
+          <select name="neighborhood_id" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+            <option value="">Seleccionar...</option>
+            {neighborhoods.map(n => (
+              <option value={n.id} selected={property?.neighborhood_id === n.id}>{n.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="space-y-5">
+      <!-- Specs -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Características</h3>
+        <div class="grid grid-cols-3 gap-3">
+          {[
+            { name: 'bedrooms', label: 'Quartos', value: property?.bedrooms },
+            { name: 'bathrooms', label: 'WC', value: property?.bathrooms },
+            { name: 'parking', label: 'Garagem', value: property?.parking },
+            { name: 'area', label: 'Área (m²)', value: property?.area },
+            { name: 'floor', label: 'Piso', value: property?.floor },
+            { name: 'total_floors', label: 'Total Pisos', value: property?.total_floors },
+          ].map(f => (
+            <div>
+              <label class="text-xs font-medium text-gray-500 block mb-1">{f.label}</label>
+              <input type="number" name={f.name} value={f.value ?? 0} min="0"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Agent -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide mb-4">Consultor</h3>
+        <select name="agent_id" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          <option value="">Sem consultor</option>
+          {agents.map(a => (
+            <option value={a.id} selected={property?.agent_id === a.id}>{a.name}</option>
+          ))}
+        </select>
+      </div>
+
+      <!-- Images upload widget -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide mb-4">Imagens</h3>
+
+        <!-- Hidden textarea stores final paths (one per line) — read by parsePropertyForm -->
+        <textarea id="images-data" name="images" class="hidden">{images}</textarea>
+
+        <!-- Thumbnails grid -->
+        <div id="images-grid" class="grid grid-cols-3 gap-3 mb-4"></div>
+
+        <!-- Drop zone -->
+        <label
+          id="drop-zone"
+          class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-200 rounded-xl p-6 cursor-pointer hover:border-primary-400 hover:bg-primary-50/40 transition-colors"
+        >
+          <input id="file-input" type="file" accept="image/*" multiple class="hidden" />
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-gray-400">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="text-sm font-medium text-gray-600">Clique para seleccionar ou arraste imagens aqui</p>
+          <p class="text-xs text-gray-400">JPG, PNG, WEBP · máx. 10 MB por imagem</p>
+        </label>
+
+        <!-- Upload progress -->
+        <div id="upload-status" class="hidden mt-3 text-sm text-gray-500 flex items-center gap-2">
+          <svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 11-6.219-8.56"/>
+          </svg>
+          A carregar...
+        </div>
+        <div id="upload-error" class="hidden mt-3 text-sm text-red-600 bg-red-50 rounded-xl px-4 py-2"></div>
+      </div>
+
+      <!-- Features -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide mb-1">Comodidades</h3>
+        <p class="text-xs text-gray-400 mb-3">Uma por linha (ex: Piscina, Gerador...)</p>
+        <textarea name="features" rows="4"
+          class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+          placeholder="Piscina&#10;Gerador&#10;Segurança 24h"
+        >{features}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="flex items-center gap-3">
+    <button type="submit" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      Guardar
+    </button>
+    <a href="/admin/imoveis" class="btn-outline">Cancelar</a>
+  </div>
+</form>
+
+<script>
+  // State: list of image paths/URLs currently assigned to this property
+  const dataEl = document.getElementById('images-data') as HTMLTextAreaElement;
+  const grid   = document.getElementById('images-grid') as HTMLDivElement;
+  const dropZone  = document.getElementById('drop-zone') as HTMLLabelElement;
+  const fileInput = document.getElementById('file-input') as HTMLInputElement;
+  const status    = document.getElementById('upload-status') as HTMLDivElement;
+  const errorBox  = document.getElementById('upload-error') as HTMLDivElement;
+
+  // Parse initial images from the hidden textarea
+  let images: string[] = dataEl.value
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  function syncData() {
+    dataEl.value = images.join('\n');
+  }
+
+  function renderGrid() {
+    grid.innerHTML = '';
+    images.forEach((src, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'relative rounded-xl overflow-hidden bg-gray-100 group';
+      wrap.style.aspectRatio = '4/3';
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.referrerPolicy = 'no-referrer';
+      img.className = 'w-full h-full object-cover';
+      img.alt = `Imagem ${i + 1}`;
+      img.onerror = () => {
+        wrap.style.background = '#fee2e2';
+        img.style.display = 'none';
+        const errMsg = document.createElement('div');
+        errMsg.className = 'absolute inset-0 flex flex-col items-center justify-center text-red-400 text-xs p-2 text-center';
+        errMsg.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-1"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Imagem inválida';
+        wrap.appendChild(errMsg);
+      };
+
+      // Badge with position number
+      const badge = document.createElement('span');
+      badge.className = 'absolute top-1.5 left-1.5 bg-black/60 text-white text-xs w-5 h-5 rounded flex items-center justify-center font-bold z-10';
+      badge.textContent = String(i + 1);
+
+      // Remove button
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'absolute top-1.5 right-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10';
+      removeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      removeBtn.title = 'Remover imagem';
+      removeBtn.addEventListener('click', () => {
+        images.splice(i, 1);
+        syncData();
+        renderGrid();
+      });
+
+      wrap.appendChild(img);
+      wrap.appendChild(badge);
+      wrap.appendChild(removeBtn);
+      grid.appendChild(wrap);
+    });
+  }
+
+  async function uploadFiles(files: FileList | File[]) {
+    status.classList.remove('hidden');
+    errorBox.classList.add('hidden');
+    errorBox.textContent = '';
+
+    const form = new FormData();
+    Array.from(files).forEach(f => form.append('files', f));
+
+    try {
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: form });
+      const data = await res.json();
+
+      if (data.paths?.length) {
+        images = [...images, ...data.paths];
+        syncData();
+        renderGrid();
+      }
+      if (data.errors?.length) {
+        errorBox.textContent = data.errors.join(' · ');
+        errorBox.classList.remove('hidden');
+      }
+    } catch {
+      errorBox.textContent = 'Erro ao carregar imagens. Tente novamente.';
+      errorBox.classList.remove('hidden');
+    } finally {
+      status.classList.add('hidden');
+      fileInput.value = '';
+    }
+  }
+
+  // Click to select
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files?.length) uploadFiles(fileInput.files);
+  });
+
+  // Drag and drop
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('border-primary-500', 'bg-primary-50');
+  });
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('border-primary-500', 'bg-primary-50');
+  });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('border-primary-500', 'bg-primary-50');
+    if (e.dataTransfer?.files.length) uploadFiles(e.dataTransfer.files);
+  });
+
+  // Initial render
+  renderGrid();
+</script>

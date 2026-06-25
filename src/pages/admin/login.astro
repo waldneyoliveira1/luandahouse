@@ -1,0 +1,86 @@
+---
+import '../../../src/styles/global.css';
+import { getDb } from '../../lib/db';
+import { ensureAdminExists } from '../../lib/auth';
+
+// Initialize DB & ensure admin user exists
+getDb();
+ensureAdminExists();
+
+const user = await Astro.session?.get('adminUser');
+if (user) return Astro.redirect('/admin');
+
+const error = Astro.url.searchParams.get('error');
+---
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — LuandaHouse Admin</title>
+</head>
+<body class="bg-gray-900 min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 mb-2">
+        <div class="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+        <span class="text-2xl font-bold text-white">Luanda<span class="text-primary-400">House</span></span>
+      </div>
+      <p class="text-gray-400 text-sm">Painel de Administração</p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700">
+      <h2 class="text-xl font-bold text-white mb-6">Entrar na conta</h2>
+
+      {error && (
+        <div class="bg-red-900/40 border border-red-700 text-red-400 text-sm px-4 py-3 rounded-xl mb-5">
+          {error === 'invalid' ? 'Utilizador ou palavra-passe incorrectos.' : 'Erro ao iniciar sessão.'}
+        </div>
+      )}
+
+      <form method="post" action="/api/auth/login" class="space-y-4">
+        <div>
+          <label class="text-sm font-medium text-gray-300 block mb-1.5">Utilizador</label>
+          <input
+            type="text"
+            name="username"
+            required
+            autofocus
+            class="w-full bg-gray-700 border border-gray-600 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder-gray-500"
+            placeholder="admin"
+          />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-300 block mb-1.5">Palavra-passe</label>
+          <input
+            type="password"
+            name="password"
+            required
+            class="w-full bg-gray-700 border border-gray-600 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder-gray-500"
+            placeholder="••••••••"
+          />
+        </div>
+        <button type="submit" class="btn-primary w-full justify-center mt-2">
+          Entrar
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-gray-700">
+        <p class="text-xs text-gray-500 text-center">
+          Credenciais padrão: <code class="text-gray-400">admin</code> / <code class="text-gray-400">admin123</code>
+        </p>
+      </div>
+    </div>
+
+    <p class="text-center mt-6">
+      <a href="/" class="text-gray-500 text-sm hover:text-gray-300 transition-colors">← Voltar ao site</a>
+    </p>
+  </div>
+</body>
+</html>

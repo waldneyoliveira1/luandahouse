@@ -1,0 +1,407 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAllPropertiesAdmin } from '../../lib/queries';
+
+const all = getAllPropertiesAdmin();
+const featured = all.filter(p => p.featured === 1);
+const others   = all.filter(p => p.featured !== 1);
+const onHome   = featured.filter(p => p.status === 'disponível').slice(0, 6);
+
+const msg = Astro.url.searchParams.get('msg');
+
+function formatPrice(price: number, currency: string) {
+  return `${currency === 'USD' ? '$' : 'Kz'} ${new Intl.NumberFormat('pt-PT').format(price)}`;
+}
+
+const statusColor: Record<string, string> = {
+  'disponível': 'bg-green-100 text-green-700',
+  'reservado':  'bg-amber-100 text-amber-700',
+  'vendido':    'bg-gray-100 text-gray-600',
+  'arrendado':  'bg-blue-100 text-blue-700',
+};
+---
+<AdminLayout title="Destaques da Home">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">Imóveis em Destaque</h2>
+      <p class="text-gray-500 text-sm mt-1">
+        A home mostra até <strong>6</strong> imóveis em destaque disponíveis.
+        Actualmente aparecem <strong>{onHome.length}</strong>.
+      </p>
+    </div>
+    <a href="/" target="_blank" class="text-xs text-gray-400 hover:text-primary-500 flex items-center gap-1 transition-colors">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+      Ver home
+    </a>
+  </div>
+
+  {msg === 'updated' && (
+    <div class="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-3 rounded-xl mb-6">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Destaque actualizado.
+    </div>
+  )}
+  {msg === 'reordered' && (
+    <div class="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-3 rounded-xl mb-6">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Ordem guardada com sucesso.
+    </div>
+  )}
+
+  <div class="grid lg:grid-cols-5 gap-8">
+
+    <!-- ===== COLUNA PRINCIPAL ===== -->
+    <div class="lg:col-span-3 space-y-8">
+
+      <!-- Em destaque (draggable) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            Em destaque ({featured.length})
+          </h3>
+
+          <!-- Guardar ordem button (hidden by default) -->
+          <button
+            id="save-order-btn"
+            class="hidden items-center gap-1.5 bg-primary-500 hover:bg-primary-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Guardar Ordem
+          </button>
+        </div>
+
+        {featured.length === 0 ? (
+          <div class="bg-white rounded-2xl border border-dashed border-gray-200 py-10 text-center text-gray-400 text-sm">
+            Nenhum imóvel em destaque. Adicione abaixo.
+          </div>
+        ) : (
+          <div id="featured-list" class="space-y-2">
+            {featured.map((p, i) => {
+              const appearsOnHome = p.status === 'disponível' && i < 6;
+              return (
+                <div
+                  class={`drag-item bg-white rounded-2xl border p-4 flex items-center gap-3 transition-colors select-none ${appearsOnHome ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100'}`}
+                  data-id={p.id}
+                  draggable="true"
+                >
+                  <!-- Drag handle -->
+                  <div class="drag-handle cursor-grab active:cursor-grabbing p-1 text-gray-300 hover:text-gray-500 flex-shrink-0" title="Arrastar para reordenar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/>
+                      <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                      <circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/>
+                    </svg>
+                  </div>
+
+                  <!-- Position badge -->
+                  <span class="position-badge w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center flex-shrink-0 bg-gray-100 text-gray-500">
+                    {i + 1}
+                  </span>
+
+                  <img
+                    src={p.images?.[0] ?? ''}
+                    alt={p.title}
+                    class="w-12 h-12 rounded-xl object-cover bg-gray-100 flex-shrink-0 pointer-events-none"
+                    onerror="this.src='https://placehold.co/48x48/f3f4f6/9ca3af?text=?'"
+                  />
+
+                  <div class="min-w-0 flex-1 pointer-events-none">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <p class="font-medium text-gray-800 truncate text-sm">{p.title}</p>
+                      {appearsOnHome && (
+                        <span class="flex-shrink-0 text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">na home</span>
+                      )}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-gray-400">{formatPrice(p.price, p.price_currency)}</span>
+                      <span class={`text-xs px-1.5 py-0.5 rounded-full ${statusColor[p.status] ?? 'bg-gray-100 text-gray-500'}`}>{p.status}</span>
+                      {p.neighborhood_name && <span class="text-xs text-gray-400">{p.neighborhood_name}</span>}
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1 flex-shrink-0">
+                    <a href={`/admin/imoveis/${p.id}`}
+                      class="p-1.5 text-gray-300 hover:text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                      title="Editar imóvel">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                    </a>
+                    <form method="post" action="/api/admin/properties/featured">
+                      <input type="hidden" name="id" value={p.id} />
+                      <input type="hidden" name="featured" value="0" />
+                      <input type="hidden" name="back" value="/admin/destaques?msg=updated" />
+                      <button type="submit" title="Remover do destaque"
+                        class="p-1.5 text-amber-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <!-- Outros imóveis -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            Outros imóveis ({others.length})
+          </h3>
+          <input type="search" id="search-others" placeholder="Filtrar..."
+            class="text-sm border border-gray-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary-500 w-44" />
+        </div>
+
+        {others.length === 0 ? (
+          <div class="bg-white rounded-2xl border border-gray-100 py-10 text-center text-gray-400 text-sm">
+            Todos os imóveis já estão em destaque.
+          </div>
+        ) : (
+          <div id="others-list" class="space-y-2">
+            {others.map(p => (
+              <div class="property-row bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-4"
+                data-title={p.title.toLowerCase()} data-neighborhood={(p.neighborhood_name ?? '').toLowerCase()}>
+                <img src={p.images?.[0] ?? ''} alt={p.title}
+                  class="w-12 h-12 rounded-xl object-cover bg-gray-100 flex-shrink-0"
+                  onerror="this.src='https://placehold.co/48x48/f3f4f6/9ca3af?text=?'" />
+                <div class="min-w-0 flex-1">
+                  <p class="font-medium text-gray-800 truncate text-sm">{p.title}</p>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="text-xs text-gray-400">{formatPrice(p.price, p.price_currency)}</span>
+                    <span class={`text-xs px-1.5 py-0.5 rounded-full ${statusColor[p.status] ?? 'bg-gray-100 text-gray-500'}`}>{p.status}</span>
+                    {p.neighborhood_name && <span class="text-xs text-gray-400">{p.neighborhood_name}</span>}
+                  </div>
+                </div>
+                <form method="post" action="/api/admin/properties/featured" class="flex-shrink-0">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input type="hidden" name="featured" value="1" />
+                  <input type="hidden" name="back" value="/admin/destaques?msg=updated" />
+                  <button type="submit" title="Adicionar ao destaque"
+                    class="flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-amber-500 border border-gray-200 hover:border-amber-300 px-3 py-1.5 rounded-xl transition-colors">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    Destacar
+                  </button>
+                </form>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- ===== PRÉ-VISUALIZAÇÃO DA HOME ===== -->
+    <div class="lg:col-span-2">
+      <div class="sticky top-8">
+        <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Pré-visualização da Home</h3>
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div class="bg-gray-800 px-4 py-2 flex items-center gap-2">
+            <div class="flex gap-1.5">
+              <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
+              <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+            </div>
+            <div class="flex-1 bg-gray-700 rounded px-3 py-0.5 text-xs text-gray-400 text-center truncate">luandahouse.ao</div>
+          </div>
+          <div class="p-4">
+            <p class="text-xs text-gray-400 uppercase tracking-wide font-semibold mb-1">Imóveis em Destaque</p>
+            <p class="text-sm font-bold text-gray-800 mb-3">Selecção Premium</p>
+            {onHome.length === 0 ? (
+              <div class="text-center py-8 text-gray-300 text-xs">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mx-auto mb-2 opacity-50">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                Nenhum imóvel em destaque disponível
+              </div>
+            ) : (
+              <div id="preview-list" class="space-y-2">
+                {onHome.map((p, i) => (
+                  <div class="preview-item flex items-center gap-3 bg-gray-50 rounded-xl p-2.5" data-id={p.id}>
+                    <span class="preview-pos w-5 h-5 bg-primary-100 text-primary-600 rounded text-xs font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                    <img src={p.images?.[0] ?? ''} alt={p.title}
+                      class="w-10 h-10 rounded-lg object-cover bg-gray-200 flex-shrink-0"
+                      onerror="this.src='https://placehold.co/40x40/f3f4f6/9ca3af?text=?'" />
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium text-gray-700 truncate">{p.title}</p>
+                      <p class="text-xs text-gray-400">{formatPrice(p.price, p.price_currency)}</p>
+                    </div>
+                  </div>
+                ))}
+                {featured.filter(p => p.status === 'disponível').length > 6 && (
+                  <p class="text-xs text-amber-600 bg-amber-50 rounded-xl px-3 py-2 text-center">
+                    Só aparecem os primeiros 6.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <p class="text-xs text-gray-400 text-center mt-3 flex items-center justify-center gap-1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Arraste os cards para reordenar
+        </p>
+      </div>
+    </div>
+
+  </div>
+</AdminLayout>
+
+<script>
+  // ── Search filter ──────────────────────────────────────────────
+  const searchInput = document.getElementById('search-others') as HTMLInputElement | null;
+  const propertyRows = document.querySelectorAll<HTMLElement>('.property-row');
+
+  searchInput?.addEventListener('input', () => {
+    const q = searchInput.value.toLowerCase();
+    propertyRows.forEach(row => {
+      const match = (row.dataset.title ?? '').includes(q) || (row.dataset.neighborhood ?? '').includes(q);
+      row.style.display = match ? '' : 'none';
+    });
+  });
+
+  // ── Drag & Drop ────────────────────────────────────────────────
+  const list      = document.getElementById('featured-list');
+  const saveBtn   = document.getElementById('save-order-btn') as HTMLButtonElement | null;
+
+  if (!list || !saveBtn) { /* no featured items */ }
+
+  let dragSrc: HTMLElement | null = null;
+  let initialOrder: string[] = [];
+  let orderChanged = false;
+
+  function getIds(): string[] {
+    return Array.from(list?.querySelectorAll<HTMLElement>('.drag-item') ?? [])
+      .map(el => el.dataset.id ?? '');
+  }
+
+  function updatePositionBadges() {
+    list?.querySelectorAll<HTMLElement>('.drag-item').forEach((el, i) => {
+      const badge = el.querySelector('.position-badge');
+      if (badge) badge.textContent = String(i + 1);
+      // amber highlight on first 6 available
+      const isAvail = el.querySelector('.bg-green-100') !== null;
+      if (isAvail && i < 6) {
+        el.classList.add('border-amber-200', 'bg-amber-50/30');
+        el.classList.remove('border-gray-100');
+      } else {
+        el.classList.remove('border-amber-200', 'bg-amber-50/30');
+        el.classList.add('border-gray-100');
+      }
+    });
+  }
+
+  function checkOrderChanged() {
+    const current = getIds().join(',');
+    const changed = current !== initialOrder.join(',');
+    orderChanged = changed;
+    if (saveBtn) {
+      saveBtn.classList.toggle('hidden', !changed);
+      saveBtn.classList.toggle('flex', changed);
+    }
+  }
+
+  // Initialise
+  if (list) {
+    initialOrder = getIds();
+
+    list.querySelectorAll<HTMLElement>('.drag-item').forEach(item => {
+      item.addEventListener('dragstart', e => {
+        dragSrc = item;
+        item.style.opacity = '0.4';
+        e.dataTransfer!.effectAllowed = 'move';
+      });
+
+      item.addEventListener('dragend', () => {
+        item.style.opacity = '';
+        list.querySelectorAll<HTMLElement>('.drag-item').forEach(el => {
+          el.classList.remove('border-primary-400', 'border-2', 'bg-primary-50/20');
+        });
+        updatePositionBadges();
+        checkOrderChanged();
+      });
+
+      item.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer!.dropEffect = 'move';
+        if (dragSrc && dragSrc !== item) {
+          item.classList.add('border-primary-400', 'border-2', 'bg-primary-50/20');
+        }
+      });
+
+      item.addEventListener('dragleave', () => {
+        item.classList.remove('border-primary-400', 'border-2', 'bg-primary-50/20');
+      });
+
+      item.addEventListener('drop', e => {
+        e.preventDefault();
+        item.classList.remove('border-primary-400', 'border-2', 'bg-primary-50/20');
+        if (!dragSrc || dragSrc === item) return;
+
+        // Determine insert position
+        const items = Array.from(list.querySelectorAll<HTMLElement>('.drag-item'));
+        const srcIdx = items.indexOf(dragSrc);
+        const tgtIdx = items.indexOf(item);
+
+        if (srcIdx < tgtIdx) {
+          item.after(dragSrc);
+        } else {
+          item.before(dragSrc);
+        }
+      });
+    });
+  }
+
+  // Save order via fetch
+  saveBtn?.addEventListener('click', async () => {
+    const ids = getIds().map(Number);
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'A guardar...';
+
+    try {
+      const res = await fetch('/api/admin/properties/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      });
+
+      if (res.ok) {
+        initialOrder = getIds();
+        orderChanged = false;
+        saveBtn.classList.remove('flex');
+        saveBtn.classList.add('hidden');
+
+        // Flash success feedback
+        const flash = document.createElement('div');
+        flash.className = 'fixed bottom-6 right-6 bg-green-500 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg z-50 flex items-center gap-2';
+        flash.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Ordem guardada!';
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 2500);
+      }
+    } catch {
+      alert('Erro ao guardar ordem. Tente novamente.');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Guardar Ordem';
+    }
+  });
+</script>

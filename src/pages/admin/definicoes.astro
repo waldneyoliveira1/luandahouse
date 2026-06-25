@@ -1,0 +1,161 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import CoverUpload from '../../components/CoverUpload.astro';
+import { getSettings } from '../../lib/queries';
+
+const s = getSettings();
+
+let saved = false;
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  try {
+    const form = await Astro.request.formData();
+    const { updateSetting } = await import('../../lib/queries');
+    const keys = [
+      'company_name','tagline','phone','phone2','whatsapp',
+      'email','email2','address','address2',
+      'hours_weekday','hours_saturday',
+      'facebook_url','instagram_url','linkedin_url',
+      'contact_hero_image',
+    ];
+    for (const key of keys) {
+      const val = form.get(key);
+      if (val !== null) updateSetting(key, val.toString());
+    }
+    saved = true;
+    // Refresh settings after save
+    Object.assign(s, getSettings());
+  } catch (e: unknown) {
+    error = e instanceof Error ? e.message : 'Erro ao guardar';
+  }
+}
+---
+<AdminLayout title="Definições">
+  <div class="max-w-3xl">
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-900">Definições</h2>
+      <p class="text-gray-500 text-sm mt-1">Altere as informações de contacto e redes sociais sem tocar no código.</p>
+    </div>
+
+    {saved && (
+      <div class="mb-6 flex items-center gap-3 bg-green-50 border border-green-200 text-green-800 rounded-xl px-5 py-3 text-sm font-medium">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Definições guardadas com sucesso.
+      </div>
+    )}
+
+    {error && (
+      <div class="mb-6 bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-3 text-sm">{error}</div>
+    )}
+
+    <form method="post" class="space-y-6">
+      <!-- Empresa -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Empresa</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Nome da empresa</label>
+          <input type="text" name="company_name" value={s.company_name ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Slogan</label>
+          <input type="text" name="tagline" value={s.tagline ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+      </div>
+
+      <!-- Contacto -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Contacto</h3>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">Telefone principal</label>
+            <input type="text" name="phone" value={s.phone ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="+244 923 456 789" />
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">Telefone secundário</label>
+            <input type="text" name="phone2" value={s.phone2 ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="+244 912 345 678" />
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">WhatsApp (apenas números, sem +)</label>
+          <input type="text" name="whatsapp" value={s.whatsapp ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="244923456789" />
+          <p class="text-xs text-gray-400 mt-1">Exemplo: 244923456789 (código do país + número)</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">E-mail principal</label>
+            <input type="email" name="email" value={s.email ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1.5">E-mail suporte</label>
+            <input type="email" name="email2" value={s.email2 ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Endereço -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Endereço</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Linha 1</label>
+          <input type="text" name="address" value={s.address ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Rua Rainha Ginga, 45" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Linha 2</label>
+          <input type="text" name="address2" value={s.address2 ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Ingombota, Luanda, Angola" />
+        </div>
+      </div>
+
+      <!-- Horário -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Horário</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Dias úteis</label>
+          <input type="text" name="hours_weekday" value={s.hours_weekday ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Segunda — Sexta: 08h00 — 18h00" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Sábado</label>
+          <input type="text" name="hours_saturday" value={s.hours_saturday ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="Sábado: 09h00 — 13h00" />
+        </div>
+      </div>
+
+      <!-- Página de Contacto -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Página de Contacto</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Imagem de fundo do hero</label>
+          <CoverUpload name="contact_hero_image" value={s.contact_hero_image ?? ''} uid="contact-hero-img" />
+          <p class="mt-1.5 text-xs text-gray-400">Sem imagem usa o gradiente escuro padrão.</p>
+        </div>
+      </div>
+
+      <!-- Redes Sociais -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Redes Sociais</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Facebook (URL)</label>
+          <input type="url" name="facebook_url" value={s.facebook_url ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="https://facebook.com/luandahouse" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Instagram (URL)</label>
+          <input type="url" name="instagram_url" value={s.instagram_url ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="https://instagram.com/luandahouse" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">LinkedIn (URL)</label>
+          <input type="url" name="linkedin_url" value={s.linkedin_url ?? ''} class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="https://linkedin.com/company/luandahouse" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="submit" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Guardar Definições
+        </button>
+      </div>
+    </form>
+  </div>
+</AdminLayout>

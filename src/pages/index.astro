@@ -1,0 +1,173 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SearchBar from '../components/SearchBar.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import { getFeaturedProperties, getNeighborhoods, getSettings } from '../lib/queries';
+
+const featuredProperties = getFeaturedProperties();
+const neighborhoods = getNeighborhoods();
+const s = getSettings();
+---
+<Layout>
+  <!-- HERO -->
+  <section class="relative bg-gradient-to-br from-gray-900 via-gray-800 to-primary-950 text-white overflow-hidden">
+    {s.home_hero_image ? (
+      <>
+        <img src={s.home_hero_image} alt="" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-900/80 via-gray-800/70 to-primary-950/80" />
+      </>
+    ) : (
+      <>
+        <div class="absolute inset-0 opacity-10">
+          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+          </svg>
+        </div>
+        <div class="absolute -top-40 -right-40 w-[600px] h-[600px] bg-primary-500/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-[400px] h-[400px] bg-primary-600/10 rounded-full blur-3xl"></div>
+      </>
+    )}
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-36">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 text-sm mb-6">
+          <span class="w-2 h-2 bg-primary-400 rounded-full animate-pulse"></span>
+          {s.home_hero_badge ?? 'Mais de 500 imóveis em Luanda'}
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+          {s.home_hero_h1_line1 ?? 'Encontre o seu'}<br />
+          <span class="text-primary-400">{s.home_hero_h1_line2 ?? 'imóvel ideal'}</span><br />
+          {s.home_hero_h1_line3 ?? 'em Luanda'}
+        </h1>
+        <p class="text-lg text-gray-300 mb-10 max-w-xl">
+          {s.home_hero_subtitle ?? 'A plataforma imobiliária mais completa de Angola. Apartamentos, vivendas e escritórios para comprar ou arrendar.'}
+        </p>
+
+        <SearchBar />
+
+        <div class="flex flex-wrap gap-8 mt-10">
+          {[
+            { value: s.home_stat1_value ?? '500+', label: s.home_stat1_label ?? 'Imóveis' },
+            { value: s.home_stat2_value ?? '8',    label: s.home_stat2_label ?? 'Bairros' },
+            { value: s.home_stat3_value ?? '3',    label: s.home_stat3_label ?? 'Consultores' },
+            { value: s.home_stat4_value ?? '98%',  label: s.home_stat4_label ?? 'Satisfação' },
+          ].map(stat => (
+            <div>
+              <p class="text-3xl font-bold text-primary-400">{stat.value}</p>
+              <p class="text-sm text-gray-400">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PROPERTIES -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <p class="text-primary-500 font-semibold text-sm uppercase tracking-widest mb-2">Imóveis em Destaque</p>
+        <h2 class="text-3xl font-bold text-gray-900">Selecção Premium</h2>
+      </div>
+      <a href="/imoveis" class="btn-outline text-sm hidden md:inline-flex">
+        Ver Todos
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {featuredProperties.map(p => <PropertyCard property={p} />)}
+    </div>
+
+    <div class="text-center mt-10 md:hidden">
+      <a href="/imoveis" class="btn-outline">Ver Todos os Imóveis</a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="bg-white py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-14">
+        <p class="text-primary-500 font-semibold text-sm uppercase tracking-widest mb-2">Como Funciona</p>
+        <h2 class="text-3xl font-bold text-gray-900">{s.home_how_title ?? 'Simples e Transparente'}</h2>
+        <p class="text-gray-500 mt-3 max-w-xl mx-auto">{s.home_how_subtitle ?? 'Encontre o seu imóvel em 3 passos simples com a ajuda dos nossos consultores especializados.'}</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        {[
+          { step: '01', title: s.home_step1_title ?? 'Pesquise',      desc: s.home_step1_desc ?? 'Use os filtros para encontrar imóveis por localização, preço, tipologia e muito mais.' },
+          { step: '02', title: s.home_step2_title ?? 'Contacte',      desc: s.home_step2_desc ?? 'Fale directamente com o nosso consultor e agende uma visita ao imóvel.' },
+          { step: '03', title: s.home_step3_title ?? 'Feche Negócio', desc: s.home_step3_desc ?? 'Assine a documentação com segurança e mude-se para o seu novo lar.' },
+        ].map(item => (
+          <div class="relative text-center group">
+            <div class="absolute -top-2 left-1/2 -translate-x-1/2 text-7xl font-black text-gray-100 select-none">{item.step}</div>
+            <div class="relative">
+              <div class="w-16 h-16 bg-primary-50 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:bg-primary-500 transition-colors">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary-500 group-hover:text-white transition-colors">
+                  {item.step === '01' && <><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>}
+                  {item.step === '02' && <><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></>}
+                  {item.step === '03' && <><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>}
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-gray-900 mb-2">{item.title}</h3>
+              <p class="text-gray-500 text-sm leading-relaxed">{item.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- NEIGHBORHOODS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="text-center mb-12">
+      <p class="text-primary-500 font-semibold text-sm uppercase tracking-widest mb-2">{s.home_neighborhoods_label ?? 'Explorar'}</p>
+      <h2 class="text-3xl font-bold text-gray-900">{s.home_neighborhoods_title ?? 'Municípios de Luanda'}</h2>
+      <p class="text-gray-500 mt-3">{s.home_neighborhoods_subtitle ?? 'Descubra os melhores municípios da cidade'}</p>
+    </div>
+
+    <!-- mobile: horizontal swipe carousel · desktop: grid -->
+    <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0 md:mx-0 md:px-0">
+      {neighborhoods.map((n, i) => {
+        const gradients = ['from-blue-600 to-blue-900', 'from-emerald-600 to-emerald-900', 'from-violet-600 to-violet-900', 'from-orange-600 to-orange-900', 'from-rose-600 to-rose-900', 'from-amber-600 to-amber-900'];
+        return (
+          <a
+            href={`/imoveis?neighborhood=${encodeURIComponent(n.name)}`}
+            class={`relative overflow-hidden rounded-2xl p-6 text-white flex flex-col justify-end hover:scale-[1.02] transition-transform duration-300 flex-shrink-0 w-64 min-h-[170px] snap-start md:w-auto md:flex-shrink md:snap-align-none ${i === 0 ? 'md:col-span-2 md:min-h-[200px]' : 'md:min-h-[130px]'}`}
+          >
+            {n.image_url
+              ? <img src={n.image_url} alt={n.name} class="absolute inset-0 w-full h-full object-cover" />
+              : <div class={`absolute inset-0 bg-gradient-to-br ${gradients[i % gradients.length]}`} />
+            }
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+            <div class="relative">
+              <h3 class="font-bold text-lg">{n.name}</h3>
+              <p class="text-white/70 text-sm">{n.property_count ?? 0} imóveis disponíveis</p>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="bg-primary-500 py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
+      <h2 class="text-3xl font-bold mb-4">{s.home_cta_title ?? 'Quer anunciar o seu imóvel?'}</h2>
+      <p class="text-primary-100 mb-8 text-lg">{s.home_cta_subtitle ?? 'Coloque o seu imóvel à venda ou arrendamento e alcance milhares de compradores em Luanda.'}</p>
+      <a href="/contacto" class="inline-flex items-center gap-2 bg-white text-primary-600 hover:bg-primary-50 font-bold px-8 py-4 rounded-xl transition-colors text-lg shadow-lg">
+        {s.home_cta_button ?? 'Anunciar Gratuitamente'}
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,71 @@
+---
+interface Props {
+  compact?: boolean;
+  defaultType?: string;
+}
+const { compact = false, defaultType = 'venda' } = Astro.props;
+---
+<div class={`bg-white rounded-2xl shadow-xl ${compact ? 'p-4' : 'p-6'}`}>
+  <form action="/imoveis" method="get" class="flex flex-col md:flex-row gap-3">
+    <!-- Transaction type tabs -->
+    <div class="flex gap-2 md:hidden mb-2">
+      <label class="flex-1">
+        <input type="radio" name="type" value="venda" class="sr-only peer" checked={defaultType === 'venda'} />
+        <span class="block text-center py-2 px-4 rounded-xl text-sm font-semibold cursor-pointer border-2 border-gray-200 peer-checked:border-primary-500 peer-checked:bg-primary-500 peer-checked:text-white transition-all">
+          Comprar
+        </span>
+      </label>
+      <label class="flex-1">
+        <input type="radio" name="type" value="arrendamento" class="sr-only peer" checked={defaultType === 'arrendamento'} />
+        <span class="block text-center py-2 px-4 rounded-xl text-sm font-semibold cursor-pointer border-2 border-gray-200 peer-checked:border-primary-500 peer-checked:bg-primary-500 peer-checked:text-white transition-all">
+          Arrendar
+        </span>
+      </label>
+    </div>
+
+    <!-- Type select desktop -->
+    <select name="type" class="hidden md:block border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 min-w-[130px]">
+      <option value="venda" selected={defaultType === 'venda'}>Comprar</option>
+      <option value="arrendamento" selected={defaultType === 'arrendamento'}>Arrendar</option>
+    </select>
+
+    <!-- Search input -->
+    <div class="flex-1 relative">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        name="q"
+        placeholder="Bairro, buscas, tipo de imóvel..."
+        class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+      />
+    </div>
+
+    <!-- Property type -->
+    <select name="property_type" class="border border-gray-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 min-w-[140px]">
+      <option value="">Tipo de Imóvel</option>
+      <option value="apartamento">Apartamento</option>
+      <option value="vivenda">Vivenda</option>
+      <option value="moradia">Moradia</option>
+      <option value="escritório">Escritório</option>
+      <option value="terreno">Terreno</option>
+    </select>
+
+    <!-- Bedrooms -->
+    <select name="bedrooms" class="border border-gray-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 min-w-[110px]">
+      <option value="">Quartos</option>
+      <option value="1">T1+</option>
+      <option value="2">T2+</option>
+      <option value="3">T3+</option>
+      <option value="4">T4+</option>
+    </select>
+
+    <button type="submit" class="btn-primary whitespace-nowrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Pesquisar
+    </button>
+  </form>
+</div>

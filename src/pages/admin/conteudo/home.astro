@@ -1,0 +1,217 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import CoverUpload from '../../../components/CoverUpload.astro';
+import { getSettings, updateSetting } from '../../../lib/queries';
+
+let saved = false;
+let error = '';
+
+const KEYS = [
+  'home_hero_image',
+  'home_hero_badge',
+  'home_hero_h1_line1','home_hero_h1_line2','home_hero_h1_line3',
+  'home_hero_subtitle',
+  'home_stat1_value','home_stat1_label',
+  'home_stat2_value','home_stat2_label',
+  'home_stat3_value','home_stat3_label',
+  'home_stat4_value','home_stat4_label',
+  'home_how_title','home_how_subtitle',
+  'home_step1_title','home_step1_desc',
+  'home_step2_title','home_step2_desc',
+  'home_step3_title','home_step3_desc',
+  'home_neighborhoods_label','home_neighborhoods_title','home_neighborhoods_subtitle',
+  'home_cta_title','home_cta_subtitle','home_cta_button',
+];
+
+if (Astro.request.method === 'POST') {
+  try {
+    const form = await Astro.request.formData();
+    for (const key of KEYS) {
+      const val = form.get(key);
+      if (val !== null) updateSetting(key, val.toString());
+    }
+    saved = true;
+  } catch (e: unknown) {
+    error = e instanceof Error ? e.message : 'Erro ao guardar';
+  }
+}
+
+const s = getSettings();
+---
+<AdminLayout title="Página Inicial — Conteúdo">
+  <div class="max-w-3xl">
+    <div class="flex items-center gap-3 mb-8">
+      <a href="/admin/conteudo" class="text-gray-400 hover:text-gray-600 transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+      </a>
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Página Inicial</h2>
+        <p class="text-gray-500 text-sm mt-0.5">Edite os textos exibidos na página inicial do site.</p>
+      </div>
+      <a href="/" target="_blank" class="ml-auto text-xs text-gray-400 hover:text-primary-500 flex items-center gap-1 transition-colors">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+        Ver página
+      </a>
+    </div>
+
+    {saved && (
+      <div class="mb-6 flex items-center gap-3 bg-green-50 border border-green-200 text-green-800 rounded-xl px-5 py-3 text-sm font-medium">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Conteúdo guardado com sucesso.
+      </div>
+    )}
+    {error && (
+      <div class="mb-6 bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-3 text-sm">{error}</div>
+    )}
+
+    <form method="post" class="space-y-6">
+
+      <!-- Hero -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Hero — Secção Principal</h3>
+
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Imagem de fundo</label>
+          <CoverUpload name="home_hero_image" value={s.home_hero_image ?? ''} uid="hero-img" />
+          <p class="mt-1.5 text-xs text-gray-400">Sem imagem usa o gradiente escuro padrão.</p>
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Texto do badge (pílula topo)</label>
+          <input type="text" name="home_hero_badge" value={s.home_hero_badge ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Título — Linha 1</label>
+          <input type="text" name="home_hero_h1_line1" value={s.home_hero_h1_line1 ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Título — Linha 2 <span class="font-normal text-primary-500">(cor de destaque)</span></label>
+          <input type="text" name="home_hero_h1_line2" value={s.home_hero_h1_line2 ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Título — Linha 3</label>
+          <input type="text" name="home_hero_h1_line3" value={s.home_hero_h1_line3 ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Subtítulo</label>
+          <textarea name="home_hero_subtitle" rows="2"
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+          >{s.home_hero_subtitle ?? ''}</textarea>
+        </div>
+      </div>
+
+      <!-- Estatísticas hero -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Estatísticas do Hero</h3>
+        <div class="grid grid-cols-2 gap-4">
+          {[1,2,3,4].map(i => (
+            <div class="bg-gray-50 rounded-xl p-4 space-y-2">
+              <p class="text-xs font-semibold text-gray-500 uppercase">Stat {i}</p>
+              <input type="text" name={`home_stat${i}_value`} value={s[`home_stat${i}_value`] ?? ''}
+                placeholder="Valor (ex: 500+)"
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+              <input type="text" name={`home_stat${i}_label`} value={s[`home_stat${i}_label`] ?? ''}
+                placeholder="Legenda (ex: Imóveis)"
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Como Funciona -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Como Funciona</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Título da secção</label>
+          <input type="text" name="home_how_title" value={s.home_how_title ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Subtítulo da secção</label>
+          <textarea name="home_how_subtitle" rows="2"
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+          >{s.home_how_subtitle ?? ''}</textarea>
+        </div>
+        <div class="space-y-3">
+          {[
+            { n: 1, label: 'Passo 1' },
+            { n: 2, label: 'Passo 2' },
+            { n: 3, label: 'Passo 3' },
+          ].map(({ n, label }) => (
+            <div class="bg-gray-50 rounded-xl p-4 space-y-2">
+              <p class="text-xs font-semibold text-gray-500 uppercase">{label}</p>
+              <input type="text" name={`home_step${n}_title`} value={s[`home_step${n}_title`] ?? ''}
+                placeholder="Título"
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+              <textarea name={`home_step${n}_desc`} rows="2"
+                placeholder="Descrição"
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+              >{s[`home_step${n}_desc`] ?? ''}</textarea>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Municípios -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Secção Municípios</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Label (texto pequeno acima do título)</label>
+          <input type="text" name="home_neighborhoods_label" value={s.home_neighborhoods_label ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Título</label>
+          <input type="text" name="home_neighborhoods_title" value={s.home_neighborhoods_title ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Subtítulo</label>
+          <input type="text" name="home_neighborhoods_subtitle" value={s.home_neighborhoods_subtitle ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+        <h3 class="font-semibold text-gray-800 text-sm uppercase tracking-wide">Banner CTA (fundo laranja)</h3>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Título</label>
+          <input type="text" name="home_cta_title" value={s.home_cta_title ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Subtítulo</label>
+          <textarea name="home_cta_subtitle" rows="2"
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+          >{s.home_cta_subtitle ?? ''}</textarea>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700 block mb-1.5">Texto do botão</label>
+          <input type="text" name="home_cta_button" value={s.home_cta_button ?? ''}
+            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="submit" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Guardar Alterações
+        </button>
+        <a href="/admin/conteudo" class="btn-outline">Voltar</a>
+      </div>
+    </form>
+  </div>
+</AdminLayout>

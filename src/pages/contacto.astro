@@ -1,0 +1,122 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getSettings } from '../lib/queries';
+const s = getSettings();
+---
+<Layout title="Contacto | LuandaHouse" description="Entre em contacto com a equipa LuandaHouse em Luanda, Angola.">
+  <!-- Hero -->
+  <section class="relative bg-gradient-to-br from-gray-900 to-gray-800 text-white py-16 overflow-hidden">
+    {s.contact_hero_image && (
+      <>
+        <img src={s.contact_hero_image} alt="" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-900/80 to-gray-800/75" />
+      </>
+    )}
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-primary-400 font-semibold text-sm uppercase tracking-widest mb-3">Fale Connosco</p>
+      <h1 class="text-4xl font-extrabold mb-4">Estamos aqui para ajudar</h1>
+      <p class="text-gray-300 text-lg">Tem uma questão ou quer anunciar o seu imóvel? Contacte-nos.</p>
+    </div>
+  </section>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid md:grid-cols-2 gap-12">
+      <!-- Contact info -->
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-8">Informações de Contacto</h2>
+
+        <div class="space-y-6">
+          {[
+            {
+              icon: `<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>`,
+              title: 'Endereço',
+              lines: [s.address ?? 'Rua Rainha Ginga, 45', s.address2 ?? 'Ingombota, Luanda, Angola'].filter(Boolean),
+            },
+            {
+              icon: `<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/>`,
+              title: 'Telefone / WhatsApp',
+              lines: [s.phone ?? '+244 923 456 789', s.phone2 ?? ''].filter(Boolean),
+            },
+            {
+              icon: `<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>`,
+              title: 'E-mail',
+              lines: [s.email ?? 'info@luandahouse.ao', s.email2 ?? ''].filter(Boolean),
+            },
+            {
+              icon: `<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>`,
+              title: 'Horário',
+              lines: [s.hours_weekday ?? 'Segunda — Sexta: 08h00 — 18h00', s.hours_saturday ?? 'Sábado: 09h00 — 13h00'].filter(Boolean),
+            },
+          ].map(item => (
+            <div class="flex gap-4">
+              <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary-500" set:html={item.icon} />
+              </div>
+              <div>
+                <h3 class="font-semibold text-gray-900 mb-1">{item.title}</h3>
+                {item.lines.map(l => <p class="text-gray-600 text-sm">{l}</p>)}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-8 p-5 bg-primary-50 rounded-2xl border border-primary-100">
+          <h3 class="font-bold text-primary-900 mb-2">Quer anunciar o seu imóvel?</h3>
+          <p class="text-primary-700 text-sm">Coloque o seu imóvel na nossa plataforma gratuitamente e alcance milhares de compradores em Luanda.</p>
+        </div>
+      </div>
+
+      <!-- Contact form -->
+      <div class="bg-white rounded-2xl shadow-md p-8 border border-gray-100">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Enviar Mensagem</h2>
+
+        <form id="contact-form" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm font-medium text-gray-700 block mb-1">Nome *</label>
+              <input type="text" name="name" required class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="João Silva" />
+            </div>
+            <div>
+              <label class="text-sm font-medium text-gray-700 block mb-1">Telefone</label>
+              <input type="tel" name="phone" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="+244 9XX XXX XXX" />
+            </div>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1">E-mail *</label>
+            <input type="email" name="email" required class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="joao@email.com" />
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1">Assunto</label>
+            <select name="subject" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <option>Informações gerais</option>
+              <option>Anunciar imóvel</option>
+              <option>Agendamento de visita</option>
+              <option>Suporte</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 block mb-1">Mensagem *</label>
+            <textarea name="message" rows="5" required class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none" placeholder="Escreva a sua mensagem aqui..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary w-full justify-center">
+            Enviar Mensagem
+          </button>
+          <p id="contact-success" class="hidden text-center text-green-600 text-sm font-medium py-2 bg-green-50 rounded-xl">
+            ✓ Mensagem enviada! Entraremos em contacto brevemente.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  document.getElementById('contact-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const success = document.getElementById('contact-success');
+    const form = e.target as HTMLFormElement;
+    await new Promise(r => setTimeout(r, 500));
+    success?.classList.remove('hidden');
+    form.reset();
+  });
+</script>

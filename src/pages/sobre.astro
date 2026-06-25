@@ -1,0 +1,126 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getAgents, getSettings } from '../lib/queries';
+
+const agents = getAgents();
+const s = getSettings();
+---
+<Layout title="Sobre Nós | LuandaHouse" description="Conheça a equipa LuandaHouse, a maior plataforma imobiliária de Angola.">
+  <!-- Hero -->
+  <section class="relative bg-gradient-to-br from-gray-900 to-gray-800 text-white py-20 overflow-hidden">
+    {s.about_hero_image && (
+      <>
+        <img src={s.about_hero_image} alt="" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-900/80 to-gray-800/75" />
+      </>
+    )}
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p class="text-primary-400 font-semibold text-sm uppercase tracking-widest mb-3">Sobre Nós</p>
+      <h1 class="text-4xl md:text-5xl font-extrabold mb-6">{s.about_hero_title ?? 'A imobiliária de confiança em Angola'}</h1>
+      <p class="text-gray-300 text-lg max-w-2xl mx-auto">
+        {s.about_hero_subtitle ?? 'Fundada em Luanda, a LuandaHouse é a plataforma imobiliária mais completa de Angola, conectando compradores, arrendatários e proprietários com transparência e eficiência.'}
+      </p>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="bg-white py-14">
+    <div class="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      {[
+        { value: s.about_stat1_value ?? '2018',   label: s.about_stat1_label ?? 'Ano de fundação' },
+        { value: s.about_stat2_value ?? '500+',   label: s.about_stat2_label ?? 'Imóveis listados' },
+        { value: s.about_stat3_value ?? '1.200+', label: s.about_stat3_label ?? 'Clientes satisfeitos' },
+        { value: s.about_stat4_value ?? '8',      label: s.about_stat4_label ?? 'Bairros cobertos' },
+      ].map(stat => (
+        <div>
+          <p class="text-4xl font-extrabold text-primary-500">{stat.value}</p>
+          <p class="text-sm text-gray-500 mt-1">{stat.label}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Mission -->
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <p class="text-primary-500 font-semibold text-sm uppercase tracking-widest mb-3">A Nossa Missão</p>
+        <h2 class="text-3xl font-bold text-gray-900 mb-5">{s.about_mission_title ?? 'Tornar o mercado imobiliário acessível a todos'}</h2>
+        <p class="text-gray-600 leading-relaxed mb-5">
+          {s.about_mission_p1 ?? 'Acreditamos que encontrar o imóvel certo deve ser simples, transparente e sem surpresas. A LuandaHouse foi criada para eliminar as barreiras do mercado imobiliário angolano, oferecendo uma experiência digital de qualidade.'}
+        </p>
+        <p class="text-gray-600 leading-relaxed">
+          {s.about_mission_p2 ?? 'Trabalhamos com os melhores consultores imobiliários de Luanda para garantir que cada transação seja feita com profissionalismo e segurança jurídica.'}
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        {[
+          { icon: s.about_value1_icon ?? '🏠', title: s.about_value1_title ?? 'Transparência', desc: s.about_value1_desc ?? 'Preços claros e sem taxas escondidas.' },
+          { icon: s.about_value2_icon ?? '🔒', title: s.about_value2_title ?? 'Segurança',     desc: s.about_value2_desc ?? 'Documentação verificada em todos os imóveis.' },
+          { icon: s.about_value3_icon ?? '⚡', title: s.about_value3_title ?? 'Rapidez',       desc: s.about_value3_desc ?? 'Processo simplificado do início ao fim.' },
+          { icon: s.about_value4_icon ?? '🤝', title: s.about_value4_title ?? 'Confiança',     desc: s.about_value4_desc ?? 'Consultores certificados e experientes.' },
+        ].map(v => (
+          <div class="bg-gray-50 rounded-2xl p-5">
+            <p class="text-2xl mb-2">{v.icon}</p>
+            <h3 class="font-bold text-gray-900 text-sm mb-1">{v.title}</h3>
+            <p class="text-gray-500 text-xs leading-relaxed">{v.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="bg-gray-50 py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <p class="text-primary-500 font-semibold text-sm uppercase tracking-widest mb-2">A Nossa Equipa</p>
+        <h2 class="text-3xl font-bold text-gray-900">Consultores Especializados</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {agents.map(agent => (
+          <div class="bg-white rounded-2xl shadow-sm overflow-hidden group hover:shadow-lg transition-shadow">
+            <div class="h-52 bg-gradient-to-br from-primary-400 to-primary-700 flex items-center justify-center overflow-hidden relative">
+              {agent.photo_url ? (
+                <img
+                  src={agent.photo_url}
+                  alt={agent.name}
+                  class="w-full h-full object-cover object-top"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                />
+              ) : null}
+              <div
+                class="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center text-5xl font-bold text-white absolute"
+                style={agent.photo_url ? 'display:none' : 'display:flex'}
+              >
+                {agent.name.charAt(0)}
+              </div>
+            </div>
+            <div class="p-6">
+              <h3 class="font-bold text-gray-900 text-lg mb-1">{agent.name}</h3>
+              <p class="text-primary-500 text-sm font-medium mb-3">Consultor Imobiliário</p>
+              <p class="text-gray-500 text-sm leading-relaxed mb-4">{agent.bio}</p>
+              <div class="space-y-1 text-sm">
+                <a href={`mailto:${agent.email}`} class="flex items-center gap-2 text-gray-600 hover:text-primary-500 transition-colors">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                  </svg>
+                  {agent.email}
+                </a>
+                <a href={`tel:${agent.phone}`} class="flex items-center gap-2 text-gray-600 hover:text-primary-500 transition-colors">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72"/>
+                  </svg>
+                  {agent.phone}
+                </a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: luandahouse
+    runtime: node
+    buildCommand: npm install && npm run build
+    startCommand: node dist/server/entry.mjs
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: luandahouse-data
+      mountPath: /data
+      sizeGB: 1
